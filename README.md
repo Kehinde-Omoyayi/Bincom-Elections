@@ -56,8 +56,6 @@ bincom/
 ├── bincom_test.sql
 ├── requirements.txt
 ├── README.md
-├── IMPLEMENTATION_PLAN.md
-├── DATASET_INSIGHTS.md
 ├── bincom/
 │   ├── settings.py
 │   ├── urls.py
