@@ -1,0 +1,49 @@
+{% extends 'elections/base.html' %}
+{% block title %}LGA Results | Bincom Election Results{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">QUESTION 2 TASK</p>
+  <h1>Summed local government results</h1>
+  <p>Choose a Delta State LGA. The required totals are calculated by summing party scores from all polling units linked to that LGA.</p>
+</section>
+<form class="filter-panel" method="get">
+  <div class="field-block filter-field">{{ form.lga.label_tag }}{{ form.lga }}{% for error in form.lga.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+  <button class="button button-primary" type="submit">Calculate totals</button>
+</form>
+{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+{% if selected_lga %}
+  <section class="result-heading">
+    <div><p class="eyebrow">CALCULATED FROM POLLING-UNIT RESULTS</p><h2>{{ selected_lga.lga_name }}</h2><p class="muted">LGA code {{ selected_lga.lga_code }}</p></div>
+    <div class="total-pill"><span>Total votes across recorded party rows</span><strong>{{ grand_total }}</strong></div>
+  </section>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Calculated party totals from polling-unit results</caption>
+      <thead><tr><th scope="col">Party</th><th scope="col">Result entries</th><th scope="col">Polling units represented</th><th scope="col">Summed votes</th></tr></thead>
+      <tbody>
+      {% for row in party_totals %}
+        <tr><td><strong>{{ row.party__party_name }}</strong><small class="table-sub">{{ row.party_abbreviation }}</small></td><td>{{ row.result_entries }}</td><td>{{ row.polling_units }}</td><td class="number-cell">{{ row.total_votes }}</td></tr>
+      {% empty %}<tr><td colspan="4" class="empty-state">No individual polling-unit result rows were found for this LGA.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="method-note"><strong>Calculation method:</strong> these totals come from <code>announced_pu_results</code>, joined to <code>polling_unit</code> and grouped by party. The announced LGA result table is not used to calculate these totals.</p>
+
+  <section class="comparison-section">
+    <div class="section-heading"><div><p class="eyebrow">SEPARATE REFERENCE DATA</p><h2>Announced LGA figures for comparison</h2></div></div>
+    <p class="muted comparison-intro">These are the separately announced LGA figures from the source dataset. They are displayed only so they can be compared with the calculated polling-unit totals above.</p>
+    <div class="table-wrap">
+      <table>
+        <caption class="visually-hidden">Announced LGA figures compared with calculated polling-unit totals</caption>
+        <thead><tr><th scope="col">Party</th><th scope="col">Summed polling-unit votes</th><th scope="col">Announced LGA score</th><th scope="col">Difference (PU sum − announced)</th></tr></thead>
+        <tbody>
+        {% for row in comparison_rows %}
+          <tr><td><strong>{{ row.party_name }}</strong><small class="table-sub">{{ row.result_code }}</small></td><td class="number-cell">{% if row.polling_unit_total != None %}{{ row.polling_unit_total }}{% else %}No PU rows{% endif %}</td><td class="number-cell">{% if row.announced_score != None %}{{ row.announced_score }}{% else %}—{% endif %}</td><td class="number-cell">{% if row.difference != None %}{{ row.difference }}{% else %}—{% endif %}</td></tr>
+        {% empty %}<tr><td colspan="4" class="empty-state">No party reference records are available.</td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">The comparison section does not feed back into or alter the calculated totals. If no announced LGA score exists for a party, it is shown as unavailable.</p>
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'elections/base.html' %}
+{% block title %}New Polling Unit | Bincom Election Results{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">QUESTION 3 TASK</p>
+  <h1>Enter results for a new polling unit</h1>
+  <p>Select the local government first. The ward list will load for that LGA. Enter a score for every party in the imported party table.</p>
+</section>
+{% if not party_fields %}
+  <div class="data-note"><strong>Party list is empty.</strong> Run <code>python manage.py import_legacy_data</code> first to load the parties from bincom_test.sql.</div>
+{% endif %}
+{% if form.non_field_errors %}<div class="form-errors">{{ form.non_field_errors }}</div>{% endif %}
+<form method="post" class="entry-form" id="new-polling-unit-form" data-ward-url-template="{% url 'elections:wards_for_lga' 999999 %}">
+  {% csrf_token %}
+  <section class="form-section">
+    <div class="form-section-heading"><span>01</span><div><h2>Polling-unit information</h2><p>Identify where the new polling unit belongs.</p></div></div>
+    <div class="data-note generated-reference-note">
+      <strong>Automatic identification:</strong> The Backend generates the record ID, polling-unit ID and polling-unit reference when you save. You do not need to enter any IDs or reference numbers.
+    </div>
+    <div class="form-grid">
+      <div class="field-block">{{ form.lga.label_tag }}{{ form.lga }}{% for error in form.lga.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      <div class="field-block">{{ form.ward.label_tag }}{{ form.ward }}<small class="field-help" id="ward-help" role="status" aria-live="polite">Choose an LGA to load its wards.</small>{% for error in form.ward.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      <div class="field-block">{{ form.polling_unit_name.label_tag }}{{ form.polling_unit_name }}{% for error in form.polling_unit_name.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      <div class="field-block field-full">{{ form.description.label_tag }}{{ form.description }}{% for error in form.description.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+    </div>
+  </section>
+
+  <section class="form-section">
+    <div class="form-section-heading"><span>02</span><div><h2>Party results</h2><p>Enter the announced vote score for every party. Values must be whole numbers and cannot be negative.</p></div></div>
+    <div class="scores-grid">
+      {% for party, field in party_fields %}
+        <div class="score-field"><div class="score-title"><strong>{{ party.party_name }}</strong><span>{{ party.result_code }}</span></div>{{ field }}{% for error in field.errors %}<small class="field-error">{{ error }}</small>{% endfor %}</div>
+      {% empty %}<p class="empty-state">No parties have been imported yet.</p>{% endfor %}
+    </div>
+  </section>
+  <div class="form-actions"><a class="button button-light" href="{% url 'elections:dashboard' %}">Cancel</a><button class="button button-primary" type="submit" {% if not party_fields %}disabled{% endif %}>Save polling unit and all party results</button></div>
+</form>
+{% endblock %}

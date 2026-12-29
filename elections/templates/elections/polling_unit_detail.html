@@ -1,0 +1,28 @@
+{% extends 'elections/base.html' %}
+{% block title %}Polling Unit {{ unit.uniqueid }} | Bincom Election Results{% endblock %}
+{% block content %}
+<a class="back-link" href="{% url 'elections:polling_unit_list' %}">← Back to polling units</a>
+<section class="page-intro">
+  <p class="eyebrow">QUESTION 1 TASK· INDIVIDUAL RESULT</p>
+  <h1>{{ unit.polling_unit_name|default:'Polling unit details not supplied' }}</h1>
+  <p>Polling unit unique ID #{{ unit.uniqueid }} · Polling unit ID {{ unit.polling_unit_id }}</p>
+</section>
+<section class="detail-cards">
+  <article><span>Local government</span><strong>{{ unit.lga.lga_name }}</strong></article>
+  <article><span>Ward</span><strong>{{ unit.ward.ward_name }}</strong></article>
+  <article><span>Polling unit number</span><strong>{{ unit.polling_unit_number|default:'Not supplied' }}</strong></article>
+</section>
+<section class="section-heading result-section-heading"><div><p class="eyebrow">ANNOUNCED_PU_RESULTS</p><h2>Party scores</h2></div><div class="total-pill"><span>Total of recorded rows</span><strong>{{ total_votes }}</strong></div></section>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Party scores recorded for this polling unit</caption>
+    <thead><tr><th scope="col">Party</th><th scope="col">Party code in result</th><th scope="col">Votes</th><th scope="col">Entered by</th><th scope="col">Date entered</th></tr></thead>
+    <tbody>
+    {% for result in results %}
+      <tr><td><strong>{{ result.party.party_name }}</strong></td><td>{{ result.party_abbreviation }}</td><td class="number-cell">{{ result.party_score }}</td><td>{{ result.entered_by_user|default:'Not recorded' }}</td><td>{{ result.date_entered|date:'d M Y, H:i'|default:'Not recorded' }}</td></tr>
+    {% empty %}<tr><td colspan="5" class="empty-state">No party-result rows are recorded for this polling unit.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="note">The total is the sum of the result rows actually stored for this polling unit. A party without a stored row is not automatically counted as zero.</p>
+{% endblock %}

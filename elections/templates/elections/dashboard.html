@@ -1,0 +1,56 @@
+{% extends 'elections/base.html' %}
+{% block title %}Overview | Bincom Election Results{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">DELTA STATE · STATE ID 25</p>
+    <h1>Election results workspace</h1>
+    <p>Explore the recorded polling-unit results, calculate local government totals from polling-unit records, and enter results for a new polling unit.</p>
+  </div>
+  <div class="hero-note"><span class="live-dot"></span> Assessment Work by • KEHINDE OMOYAYI</div>
+</section>
+
+<section class="stats-grid" aria-label="Dataset summary">
+  <article class="stat-card"><span>Delta LGAs</span><strong>{{ lga_count }}</strong><small>Local governments in the supplied LGA table</small></article>
+  <article class="stat-card"><span>Wards</span><strong>{{ ward_count }}</strong><small>Ward records in the supplied data</small></article>
+  <article class="stat-card"><span>Polling units</span><strong>{{ polling_unit_count }}</strong><small>Valid polling units with assigned LGA and ward</small></article>
+  <article class="stat-card"><span>Party result rows</span><strong>{{ result_count }}</strong><small>Individual polling-unit records</small></article>
+</section>
+
+<section class="section-heading"><div><p class="eyebrow">ASSESSMENT WORKFLOWS</p><h2>Based on assigned tasks</h2></div></section>
+<section class="action-grid">
+  <a class="action-card" href="{% url 'elections:polling_unit_list' %}">
+    <span class="action-number">01</span><span class="action-icon">▤</span>
+    <h3>Individual polling-unit results</h3>
+    <p>The polling unit where every party score are being recorded.</p>
+    <span class="action-link">Browse polling units →</span>
+  </a>
+  <a class="action-card" href="{% url 'elections:lga_results' %}">
+    <span class="action-number">02</span><span class="action-icon">∑</span>
+    <h3>Summed LGA results</h3>
+    <p>Select an LGA and total its polling-unit result rows by political party.</p>
+    <span class="action-link">Calculate LGA totals →</span>
+  </a>
+  <a class="action-card" href="{% url 'elections:new_polling_unit' %}">
+    <span class="action-number">03</span><span class="action-icon">＋</span>
+    <h3>Register a polling unit</h3>
+    <p>Select an LGA and ward, then enter a score for every party.</p>
+    <span class="action-link">Enter new results →</span>
+  </a>
+</section>
+
+<section class="recent-section">
+  <div class="section-heading"><div><p class="eyebrow">SOURCE RECORDS</p><h2>Recently listed polling units</h2></div><a class="text-link" href="{% url 'elections:polling_unit_list' %}">View all →</a></div>
+  <div class="table-wrap">
+    <table>
+      <caption class="visually-hidden">Recently listed polling units</caption>
+      <thead><tr><th scope="col">Unique ID</th><th scope="col">Polling unit</th><th scope="col">Local government</th><th scope="col">Ward</th><th scope="col"></th></tr></thead>
+      <tbody>
+      {% for unit in recent_units %}
+        <tr><td>#{{ unit.uniqueid }}</td><td><strong>{{ unit.polling_unit_name|default:'Name not supplied' }}</strong><small class="table-sub">{{ unit.polling_unit_number|default:'No polling-unit number' }}</small></td><td>{{ unit.lga.lga_name|default:'Not linked in source' }}</td><td>{{ unit.ward.ward_name|default:'Not linked in source' }}</td><td><a class="row-link" href="{% url 'elections:polling_unit_detail' unit.uniqueid %}">Open →</a></td></tr>
+      {% empty %}<tr><td colspan="5" class="empty-state">No polling units have been imported yet. Run the SQL import command.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

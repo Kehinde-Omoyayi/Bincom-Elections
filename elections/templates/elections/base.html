@@ -1,0 +1,48 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bincom election polling unit and local government results assessment.">
+  <meta name="theme-color" content="#17324D">
+  <title>{% block title %}Bincom Election Results{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'elections/css/app.css' %}?v=20261229-2">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+  <header class="site-header">
+    <div class="nav-shell">
+      <a class="brand" href="{% url 'elections:dashboard' %}">
+        <span class="brand-mark">B</span>
+        <span><strong>Bincom Elections</strong><small>Polling Unit Results</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="{% url 'elections:dashboard' %}"{% if request.resolver_match.url_name == 'dashboard' %} aria-current="page"{% endif %}>Overview</a>
+        <a href="{% url 'elections:polling_unit_list' %}"{% if request.resolver_match.url_name == 'polling_unit_list' or request.resolver_match.url_name == 'polling_unit_detail' %} aria-current="page"{% endif %}>Polling units</a>
+        <a href="{% url 'elections:lga_results' %}"{% if request.resolver_match.url_name == 'lga_results' %} aria-current="page"{% endif %}>LGA totals</a>
+        <a class="nav-cta" href="{% url 'elections:new_polling_unit' %}"{% if request.resolver_match.url_name == 'new_polling_unit' %} aria-current="page"{% endif %}>Add polling unit</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-shell" id="main-content">
+    {% if messages %}
+      <div class="messages" role="status" aria-live="polite">
+        {% for message in messages %}<div class="message">{{ message }}</div>{% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="page-shell footer-inner">
+      <span>Bincom election results assessment by KEHINDE OMOYAYI</span>
+      <span>Source dataset: bincom_test.sql</span>
+    </div>
+  </footer>
+  <script src="{% static 'elections/js/app.js' %}?v=20261229-2" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

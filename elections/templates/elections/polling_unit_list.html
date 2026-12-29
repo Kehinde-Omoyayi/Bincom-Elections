@@ -1,0 +1,39 @@
+{% extends 'elections/base.html' %}
+{% block title %}Polling Units | Bincom Election Results{% endblock %}
+{% block content %}
+<section class="page-intro">
+  <p class="eyebrow">QUESTION 1 TASK</p>
+  <h1>Individual polling-unit results</h1>
+  <p>Search the valid Delta State polling-unit records and open a unit to view its recorded party scores.</p>
+</section>
+<form class="filter-panel search-panel" method="get">
+  <div class="field-block search-field"><label for="id_q">Search polling units</label><input id="id_q" type="search" name="q" value="{{ query }}" placeholder="Search by name, number or unique ID"></div>
+  <button class="button button-primary" type="submit">Search</button>
+  {% if query %}<a class="button button-light" href="{% url 'elections:polling_unit_list' %}">Clear</a>{% endif %}
+</form>
+<div class="list-meta"><span>{{ page.paginator.count }} polling-unit record{{ page.paginator.count|pluralize }}</span><span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span></div>
+<div class="table-wrap">
+  <table>
+    <caption class="visually-hidden">Search results for polling units</caption>
+    <thead><tr><th scope="col">Unique ID</th><th scope="col">Polling unit</th><th scope="col">Local government and ward</th><th scope="col">Location status</th><th scope="col"></th></tr></thead>
+    <tbody>
+    {% for unit in page %}
+      <tr>
+        <td>#{{ unit.uniqueid }}</td>
+        <td><strong>{{ unit.polling_unit_name|default:'Name not supplied' }}</strong><small class="table-sub">{{ unit.polling_unit_number|default:'No number' }} · PU ID {{ unit.polling_unit_id }}</small></td>
+        <td>{{ unit.lga.lga_name }}<small class="table-sub">{{ unit.ward.ward_name }}</small></td>
+        <td><span class="status status-good">Assigned</span></td>
+        <td><a class="row-link" href="{% url 'elections:polling_unit_detail' unit.uniqueid %}">View results →</a></td>
+      </tr>
+    {% empty %}<tr><td colspan="5" class="empty-state">No polling units match your search.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.has_other_pages %}
+<nav class="pagination" aria-label="Pagination">
+  {% if page.has_previous %}<a href="?q={{ query|urlencode }}&page={{ page.previous_page_number }}">← Previous</a>{% endif %}
+  <span>{{ page.number }}</span>
+  {% if page.has_next %}<a href="?q={{ query|urlencode }}&page={{ page.next_page_number }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
