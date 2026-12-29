@@ -154,28 +154,3 @@ The importer also removes the old empty placeholder records if an earlier versio
 | `/polling-units/new/` | Add a polling unit and all party results |
 | `/ajax/lgas/<id>/wards/` | Chained ward dropdown data |
 | `/admin/` | Django admin |
-
-## Tests
-
-```powershell
-python manage.py test elections
-```
-
-Tests check the source row counts, the 102/170 polling-unit split, the corrected Ethiope West relationship for polling unit 16, repeatable imports, LGA aggregation isolation, individual result display and new polling-unit submissions.
-
-### Upgrading a database populated by the earlier project ZIP
-
-The added migration `0002_clean_polling_unit_locations` runs automatically after `0001_initial`. On an earlier database it removes the 170 old coordinate-only placeholder rows, restores the Ward relationship for polling unit 16 using its saved `source_ward_uniqueid`, changes that unit's LGA relationship to Ethiope West, and then makes both PollingUnit relationships mandatory. Run:
-
-```powershell
-python manage.py migrate
-python manage.py import_legacy_data
-```
-
-The migration will stop rather than delete an empty placeholder if it finds result rows attached to that row. This protects recorded results from accidental deletion.
-
-## UI/UX design system
-
-The interface uses a restrained three-colour brand system: soft neutral for the main canvas, deep navy for structure, and teal for primary actions and emphasis. Gradients have been removed. The updated UI includes responsive layouts, more readable typography, consistent components, keyboard focus indicators, a skip link, accessible LGA/Ward loading feedback, and subtle motion that respects reduced-motion preferences.
-
-See [UI_UX_DESIGN_GUIDE.md](UI_UX_DESIGN_GUIDE.md) for the design principles, colour roles, contrast checks, animation rules, accessibility guidance and release checklist.
